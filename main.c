@@ -6,6 +6,10 @@
 #define TAM_NOME 1000
 
 char arvore[TAM_ARVORE][TAM_NOME];
+typedef struct {
+    char personagem[100];
+    char resultado[20];
+} Historico;
 
 // Inicializa a arvore limpando as strings (colocando vazio)
 void inicializarArvore(char arvore[TAM_ARVORE][TAM_NOME]) {
@@ -22,15 +26,20 @@ void limpar_buffer(void) {
 }
 
 //carrega dados da struct no arquivo do historico
-int guardarHist(char *hist) {
+int guardarHist(Historico partida) {
     FILE *fp = fopen("Hist.txt", "a");
+
     if (fp == NULL) {
         printf("Erro na criacao/abertura do arquivo.\n");
         return 1;
     }
-    fprintf(fp, "%s\n", hist);
+
+    fprintf(fp, "Pessoa: %s - %s\n",
+            partida.personagem,
+            partida.resultado);
+
     fclose(fp);
-    return 0; 
+    return 0;
 }
 
 void mandaHistoria(const char *hist) {
@@ -46,43 +55,6 @@ void mandaHistoria(const char *hist) {
     fclose(fp);
 }
 
-/*
-//isso aqui eh pra arvore binaria, no comeco e no fim do codigo, respectivamente
-    //carrega dados no vetor principal
-    int loadStruct(char *arvore){
-        FILE *fp;
-        fp = fopen("ArvBin.txt", "r");
-        if(fp == NULL){
-            printf("Erro na abertura do arquivo.\n");
-            fclose(fp);
-            fp = fopen("ArvBin.txt", "a");
-            fclose(fp);
-            return 0;
-        }
-        for(int i = 0; i < TAM_ARVORE; i++){
-            if(fscanf(fp,"%d\\n", &p[i]) == EOF){
-                break;
-            }
-        }
-        return 0;
-    }
-    //carrega dados da struct no arquivo
-    int storeStruct(char *arvore){
-        FILE *fp;
-        fp = fopen("ArvBin.txt", "a");
-        if(fp == NULL){
-            printf("Erro na abertura do arquivo.\n");
-            fclose(fp);
-            fp = fopen("ArvBin.txt", "a");
-            fclose(fp);
-            return 1;
-
-        }
-        
-        fclose(fp);
-        return 0;
-    }
-*/
     
 // Adiciona um nome em uma posicao especifica
 void adicionarNome(char arvore[TAM_ARVORE][TAM_NOME], int indice, const char *nome) {
@@ -103,19 +75,19 @@ void fazerArvore(char arvore[TAM_ARVORE][TAM_NOME]){
     while (fscanf(arvbin, "%c", &guardar) != EOF) {
         if (fgets(buffer, sizeof(buffer), arvbin) != NULL) {
             sscanf(buffer, "rvore %d", &i);
-            if(i<11){
+            if(i<10){
                 char *formatado = buffer + 9;
                 int tam = strlen(formatado);
                 formatado[strcspn(formatado, "\"")] = '\0';
                 adicionarNome(arvore, i, formatado);
             }
-            else if(i<101){
+            else if(i<100){
                 char *formatado = buffer + 10;
                 int tam = strlen(formatado);
                 formatado[strcspn(formatado, "\"")] = '\0';
                 adicionarNome(arvore, i, formatado);
             }
-            else if(i<1001){
+            else if(i<1000){
                 char *formatado = buffer + 11;
                 int tam = strlen(formatado);
                 formatado[strcspn(formatado, "\"")] = '\0';
@@ -156,7 +128,6 @@ int main() {
     char interrogacao[2]="?";
     int opc, quant, tama, lenght, i=0, ie, j, esq, dir;
     char ctr, vef='?', buffer, carac[212], nome[212], nomeCerto[212];
-    char hist[151];
     printf("                                     ##                                         \n");
     printf("                                     ###                                         \n");
     printf("                                     ###                                         \n");
@@ -229,8 +200,10 @@ int main() {
                     scanf(" %c", &ctr);
                     if(ctr=='s'||ctr=='S'){
                         printf("Sabia! Te venci muito facil\n");
-                        sprintf(hist, "Pessoa: %s - Acertada", arvore[i]);
-                        guardarHist(hist);    
+                        Historico partida;
+                        strcpy(partida.personagem, arvore[i]);
+                        strcpy(partida.resultado, "Acertada");
+                        guardarHist(partida); 
                     }
                     else if(ctr=='n'||ctr=='N'){
                         printf("Que pena, mas eu nao perdi, apenas desconheco a sua personagem, gostaria de fazer com que eu a conhecesse? (s/n)");
@@ -241,8 +214,10 @@ int main() {
                             printf("Qual o nome da sua pessoa? ");
                             limpar_buffer();
                             gets(nome);
-                            sprintf(hist, "Pessoa: %s - Errada", nome);
-                            guardarHist(hist);
+                            Historico partida;
+                            strcpy(partida.personagem, nome);
+                            strcpy(partida.resultado, "Errada");
+                            guardarHist(partida);
                             printf("Me fale uma caracteristica indestinguivel de sua pessoa: ");
                             gets(carac);
                             strcat(carac, interrogacao);
@@ -264,8 +239,10 @@ int main() {
                         }
                         else if(ctr=='n' || ctr=='N') {
                             printf("Infelizmente continuarei a desconhecer sua persogem, obrigado por jogar!\n");
-                            strcpy(hist, "Pessoa desconhecida - Errada");
-                            guardarHist(hist);
+                            Historico partida;
+                            strcpy(partida.personagem, "Pessoa desconhecida");
+                            strcpy(partida.resultado, "Errada");
+                            guardarHist(partida);
                         }  
                         else printf("Erro no input do usuario");
                     }
@@ -305,16 +282,16 @@ int main() {
                     gets(carac);
                     strcat(carac, interrogacao);
                     quant = strlen(carac);
-                    sprintf(arrvore, "arvore %d %s\n", i, carac);
+                    sprintf(arrvore, "\narvore %d \"%s\"", i, carac);
                     lenght = strlen(arrvore);
                     FILE *arvbin = fopen("ArvBin.txt", "a");
                     fwrite(arrvore, sizeof(char), lenght, arvbin);
                     esq = 2 * i + 1;
-                    sprintf(arrvore, "arvore %d %s\n", esq, nome);
+                    sprintf(arrvore, "\narvore %d \"%s\"", esq, nome);
                     lenght = strlen(arrvore);
                     fwrite(arrvore, sizeof(char), lenght, arvbin);
                     dir = 2 * i + 2;
-                    sprintf(arrvore, "arvore %d %s\n", dir, nomeCerto);
+                    sprintf(arrvore, "\narvore %d \"%s\"", dir, nomeCerto);
                     lenght = strlen(arrvore);
                     fwrite(arrvore, sizeof(char), lenght, arvbin);
                     printf("Pronto, agora eu conheco %s \n", nome);
