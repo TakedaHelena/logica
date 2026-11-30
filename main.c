@@ -3,7 +3,7 @@
 #include<string.h>
 
 #define TAM_ARVORE 10000
-#define TAM_NOME 100
+#define TAM_NOME 1000
 
 char arvore[TAM_ARVORE][TAM_NOME];
 
@@ -106,25 +106,25 @@ void fazerArvore(char arvore[TAM_ARVORE][TAM_NOME]){
             if(i<11){
                 char *formatado = buffer + 9;
                 int tam = strlen(formatado);
-                formatado[tam-2] = '\0';
+                formatado[strcspn(formatado, "\"")] = '\0';
                 adicionarNome(arvore, i, formatado);
             }
             else if(i<101){
                 char *formatado = buffer + 10;
                 int tam = strlen(formatado);
-                formatado[tam-2] = '\0';
+                formatado[strcspn(formatado, "\"")] = '\0';
                 adicionarNome(arvore, i, formatado);
             }
             else if(i<1001){
                 char *formatado = buffer + 11;
                 int tam = strlen(formatado);
-                formatado[tam-2] = '\0';
+                formatado[strcspn(formatado, "\"")] = '\0';
                 adicionarNome(arvore, i, formatado);
             }
             else {
                 char *formatado = buffer + 12;
                 int tam = strlen(formatado);
-                formatado[tam-1] = '\0';
+                formatado[strcspn(formatado, "\"")] = '\0';
                 adicionarNome(arvore, i, formatado);
             }
         }
@@ -155,7 +155,7 @@ void exibirArvore(char arvore[TAM_ARVORE][TAM_NOME]) {
 int main() {
     char interrogacao[2]="?";
     int opc, quant, tama, lenght, i=0, ie, j, esq, dir;
-    char ctr, vef='?', buffer, carac[212], nome[21], nomeCerto[21];
+    char ctr, vef='?', buffer, carac[212], nome[212], nomeCerto[212];
     char hist[151];
     printf("                                     ##                                         \n");
     printf("                                     ###                                         \n");
@@ -247,16 +247,16 @@ int main() {
                             gets(carac);
                             strcat(carac, interrogacao);
                             quant = strlen(carac);
-                            sprintf(arrvore, "arvore %d  %s?\n", i, carac);
+                            sprintf(arrvore, "\narvore %d \"%s\"?", i, carac);
                             lenght = strlen(arrvore);
                             FILE *arvbin = fopen("ArvBin.txt", "a");
                             fwrite(arrvore, sizeof(char), lenght, arvbin);
                             esq = 2 * i + 1;
-                            sprintf(arrvore, "arvore %d  %s\n", esq, nome);
+                            sprintf(arrvore, "\narvore %d \"%s\"", esq, nome);
                             lenght = strlen(arrvore);
                             fwrite(arrvore, sizeof(char), lenght, arvbin);
                             dir = 2 * i + 2;
-                            sprintf(arrvore, "arvore %d  %s\n", dir, nomeCerto);
+                            sprintf(arrvore, "\narvore %d \"%s\"", dir, nomeCerto);
                             lenght = strlen(arrvore);
                             fwrite(arrvore, sizeof(char), lenght, arvbin);
                             printf("Pronto, agora eu conheco %s \n", nome);
@@ -275,6 +275,7 @@ int main() {
         if(opc==2){
             i=0;
             vef='?';
+            inicializarArvore(arvore);
             fazerArvore(arvore);
             printf("Responda as perguntas e eu saberei aprender a sua personagem:\n");
             while(vef=='?'){
